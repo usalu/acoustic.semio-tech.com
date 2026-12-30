@@ -4,8 +4,19 @@
   "description": "Rectangular room geometry, rectangular-room propagation paths, and integrated octave and broadband metrics in SI units.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["volume", "surfaceArea", "bands", "pairs"],
+  "required": [
+    "speedOfSound",
+    "volume",
+    "surfaceArea",
+    "bands",
+    "pairs"
+  ],
   "properties": {
+    "speedOfSound": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Modeled speed of sound in air, in metres per second."
+    },
     "volume": {
       "type": "number",
       "exclusiveMinimum": 0
@@ -34,12 +45,23 @@
   "definitions": {
     "frequency": {
       "type": "integer",
-      "enum": [125, 250, 500, 1000, 2000, 4000]
+      "enum": [
+        125,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ]
     },
     "point": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["x", "y", "z"],
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
       "properties": {
         "x": {
           "type": "number",
@@ -61,7 +83,11 @@
     "direction": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["x", "y", "z"],
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
       "properties": {
         "x": {
           "type": "number",
@@ -81,17 +107,38 @@
       }
     },
     "boundary": {
-      "enum": ["left", "right", "front", "back", "floor", "ceiling"]
+      "enum": [
+        "left",
+        "right",
+        "front",
+        "back",
+        "floor",
+        "ceiling"
+      ]
     },
     "path": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["order", "points", "boundaries", "distance", "delay", "direction", "energy", "bands"],
+      "required": [
+        "order",
+        "points",
+        "boundaries",
+        "distance",
+        "delay",
+        "direction",
+        "energy",
+        "bands"
+      ],
       "properties": {
         "order": {
-          "enum": [0, 1, 2]
+          "enum": [
+            0,
+            1,
+            2
+          ]
         },
         "points": {
+          "description": "Ordered bounce points; segment parameter must be greater than 1e-10 and less than 1-1e-10, and points must be more than 1e-9 m from wall edges. Degenerate boundary coupling is not modeled.",
           "type": "array",
           "items": {
             "$ref": "#/definitions/point"
@@ -207,13 +254,27 @@
     "roomBand": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["frequency", "absorptionArea", "rt60"],
+      "required": [
+        "frequency",
+        "absorptionArea",
+        "rt60",
+        "eyringRt60",
+        "airAttenuationDbPerMeter"
+      ],
       "properties": {
         "frequency": {
           "$ref": "#/definitions/frequency"
         },
         "absorptionArea": {
           "type": "number",
+          "minimum": 0
+        },
+        "eyringRt60": {
+          "description": "Eyring 60 dB decay estimate in seconds. Zero at perfect absorption and null for a lossless band.",
+          "type": [
+            "number",
+            "null"
+          ],
           "minimum": 0
         },
         "rt60": {
@@ -226,13 +287,22 @@
               "type": "null"
             }
           ]
+        },
+        "airAttenuationDbPerMeter": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Modeled pure-tone attenuation at the nominal octave center in dB/m, or zero when disabled."
         }
       }
     },
     "tailBand": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["start", "rt60", "energy"],
+      "required": [
+        "start",
+        "rt60",
+        "energy"
+      ],
       "properties": {
         "start": {
           "type": "number",
@@ -258,7 +328,17 @@
     "pairBand": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["frequency", "clarity50", "clarity80", "definition50", "directToReverberant"],
+      "required": [
+        "frequency",
+        "clarity50",
+        "clarity80",
+        "definition50",
+        "directToReverberant",
+        "centreTime",
+        "edt",
+        "t20",
+        "t30"
+      ],
       "properties": {
         "frequency": {
           "$ref": "#/definitions/frequency"
@@ -295,10 +375,54 @@
             }
           ]
         },
+        "centreTime": {
+          "description": "First moment of the modeled energy response relative to the direct arrival, in seconds. Null for a zero-energy response or an included lossless band.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
         "directToReverberant": {
           "anyOf": [
             {
               "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "edt": {
+          "description": "Estimated 60 dB decay time extrapolated from the modeled continuous 0 to -10 dB interval, in seconds. Null when that interval is unavailable.",
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "t20": {
+          "description": "Estimated 60 dB decay time extrapolated from the modeled continuous -5 to -25 dB interval, in seconds. Null when that interval is unavailable.",
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "t30": {
+          "description": "Estimated 60 dB decay time extrapolated from the modeled continuous -5 to -35 dB interval, in seconds. Null when that interval is unavailable.",
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
             },
             {
               "type": "null"
@@ -310,12 +434,35 @@
     "pair": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sourceId", "receiverId", "distance", "direct", "reflections", "late", "clarity50", "clarity80", "definition50", "directToReverberant", "metricsByBand"],
+      "required": [
+        "sourceId",
+        "receiverId",
+        "receiverHeading",
+        "distance",
+        "direct",
+        "reflections",
+        "late",
+        "clarity50",
+        "clarity80",
+        "definition50",
+        "directToReverberant",
+        "centreTime",
+        "metricsByBand",
+        "edt",
+        "t20",
+        "t30"
+      ],
       "properties": {
         "sourceId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128
+        },
+        "receiverHeading": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "Receiver orientation in degrees, measured from positive y toward positive x."
         },
         "receiverId": {
           "type": "string",
@@ -351,7 +498,10 @@
               {
                 "properties": {
                   "order": {
-                    "enum": [1, 2]
+                    "enum": [
+                      1,
+                      2
+                    ]
                   }
                 },
                 "type": "object"
@@ -401,6 +551,14 @@
             }
           ]
         },
+        "centreTime": {
+          "description": "First moment of the modeled energy response relative to the direct arrival, in seconds. Null for a zero-energy response or an included lossless band.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
         "directToReverberant": {
           "anyOf": [
             {
@@ -418,6 +576,42 @@
           },
           "minItems": 6,
           "maxItems": 6
+        },
+        "edt": {
+          "description": "Estimated 60 dB decay time extrapolated from the modeled continuous 0 to -10 dB interval, in seconds. Null when that interval is unavailable.",
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "t20": {
+          "description": "Estimated 60 dB decay time extrapolated from the modeled continuous -5 to -25 dB interval, in seconds. Null when that interval is unavailable.",
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "t30": {
+          "description": "Estimated 60 dB decay time extrapolated from the modeled continuous -5 to -35 dB interval, in seconds. Null when that interval is unavailable.",
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     }
