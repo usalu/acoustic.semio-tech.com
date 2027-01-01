@@ -1,5 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://acoustic.semio-tech.com/scene.schema.json",
   "title": "Rectangular acoustic scene",
   "type": "object",
   "additionalProperties": false,
@@ -143,11 +144,7 @@
           "directivity"
         ],
         "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
+          "id": { "$ref": "#/definitions/pointId" },
           "position": {
             "$ref": "#/definitions/position"
           },
@@ -185,11 +182,7 @@
           "heading"
         ],
         "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
+          "id": { "$ref": "#/definitions/pointId" },
           "heading": {
             "type": "number",
             "minimum": -180,
@@ -205,6 +198,13 @@
     }
   },
   "definitions": {
+    "pointId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^(?:[^\\uD800-\\uDFFF]|[\\uD800-\\uDBFF][\\uDC00-\\uDFFF])+$",
+      "description": "A point identifier consisting of Unicode scalar values."
+    },
     "position": {
       "type": "object",
       "additionalProperties": false,
